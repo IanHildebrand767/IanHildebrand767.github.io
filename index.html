@@ -136,7 +136,7 @@
         </div>
       </div>
       <figure class="portrait">
-        <img src="media/ian-hardhat.jpg" alt="Ian smiling, wearing a white College of the Ozarks Engineering hard hat" width="1200" height="1600">
+        <img src="ian-hardhat.jpg" alt="Ian smiling, wearing a white College of the Ozarks Engineering hard hat" width="1200" height="1600">
       </figure>
     </div>
   </div>
@@ -150,12 +150,12 @@
       <article class="project">
         <div>
           <h3>Capstone press control system and HMI demo</h3>
-          <p>I'm leading a three-person team building a heated hydraulic press that turns shredded plastic into art sheets for our college's art department. I designed the control system and built an interactive simulation of the operator screen so you can try it yourself.</p>
-          <p>The demo runs the logic I designed for the real machine: a 900 °F heater setpoint, a pressure warning above 5 psi and an E-stop above 15 psi, a fault status on each heater, and a cabinet E-stop that only clears once the door is closed and the button is released.</p>
+          <p>I'm leading a three-person team, with Kane Deterding and Ross Steidinger, building a heated hydraulic press that turns shredded plastic into art sheets for our college's art department. I designed the control system and built an interactive simulation of the operator screen so you can try it yourself.</p>
+          <p>The demo runs the alarm and safety logic I designed: a heater temperature setpoint, a pressure warning above 5 psi and an E-stop above 15 psi, a fault status on each heater, and a cabinet E-stop that only clears once the door is closed and the button is released.</p>
           <p class="credit">I defined the control logic, setpoints, alarm thresholds and interlocks. The web interface was built with AI-assisted development.</p>
           <ul class="facts">
             <li><b>Controller</b>AutomationDirect DL06 PLC</li>
-            <li><b>Heating</b>8 × 600 W cartridge heaters, switchable by zone</li>
+            <li><b>Heating</b>Strip heaters in the top and bottom plates, switchable by zone</li>
             <li><b>Sensing</b>3 thermocouples and a platen pressure sensor</li>
             <li><b>Safety</b>Fused relays, E-stop and cabinet-door interlock</li>
           </ul>
@@ -164,10 +164,16 @@
             <a class="btn ghost" data-link="calc" href="#">Open the cost calculator</a>
           </div>
         </div>
-        <figure class="media" data-optional>
-          <video src="media/hmi-demo.mp4" poster="media/hmi-demo-poster.jpg" muted loop playsinline preload="metadata" data-autoplay aria-label="Sped-up screen recording of the press HMI demo"></video>
-          <figcaption><span class="speed">Sped up</span>Screen recording of the HMI demo: heaters warming to setpoint, a pressing cycle and an alarm.</figcaption>
-        </figure>
+        <div class="media-pair">
+          <figure class="media">
+            <a href="capstone-poster.jpg" target="_blank" rel="noopener"><img src="capstone-poster.jpg" alt="Capstone poster for the Plastic Art Press System by Ian Hildebrand, Kane Deterding and Ross Steidinger: introduction, design renderings, thermal study, wiring diagram and cost estimate" width="2400" height="1800" loading="lazy"></a>
+            <figcaption>Our capstone poster. Select it to open full size.</figcaption>
+          </figure>
+          <figure class="media" data-optional>
+            <video src="hmi-demo.mp4" poster="hmi-demo-poster.jpg" muted loop playsinline preload="metadata" data-autoplay aria-label="Sped-up screen recording of the press HMI demo"></video>
+            <figcaption><span class="speed">Sped up</span>Screen recording of the HMI demo.</figcaption>
+          </figure>
+        </div>
       </article>
 
       <!-- Conveyor -->
@@ -185,11 +191,11 @@
         </div>
         <div class="media-pair">
           <figure class="media">
-            <video src="media/conveyor.mp4" poster="media/conveyor-poster.jpg" muted loop playsinline preload="metadata" data-autoplay aria-label="Sped-up video of the model conveyor running under PLC control"></video>
+            <video src="conveyor.mp4" poster="conveyor-poster.jpg" muted loop playsinline preload="metadata" data-autoplay aria-label="Sped-up video of the model conveyor running under PLC control"></video>
             <figcaption><span class="speed">2.5×</span>The conveyor running under PLC control.</figcaption>
           </figure>
           <figure class="media">
-            <img src="media/conveyor-ladder.jpg" alt="Ladder logic in Connected Components Workbench: three rungs controlling the motor, solenoid valve and servo" loading="lazy" width="1600" height="1200">
+            <img src="conveyor-ladder.jpg" alt="Ladder logic in Connected Components Workbench: three rungs controlling the motor, solenoid valve and servo" loading="lazy" width="1800" height="834">
             <figcaption>The three rungs: motor start delay, sensor-triggered valve and servo.</figcaption>
           </figure>
         </div>
@@ -207,7 +213,7 @@
           </ul>
         </div>
         <figure class="media portrait-video">
-          <video src="media/kuka.mp4" poster="media/kuka-poster.jpg" muted loop playsinline preload="metadata" data-autoplay aria-label="Sped-up video of the KUKA robot arm running a programmed motion path"></video>
+          <video src="kuka.mp4" poster="kuka-poster.jpg" muted loop playsinline preload="metadata" data-autoplay aria-label="Sped-up video of the KUKA robot arm running a programmed motion path"></video>
           <figcaption><span class="speed">1.5×</span>The arm running my program.</figcaption>
         </figure>
       </article>
@@ -222,7 +228,7 @@
             <li><b>Outputs</b>Displacement, piston speed, compression ratio, power, torque</li>
           </ul>
           <div class="actions">
-            <a class="btn primary" href="files/Hildebrand_Engine_Calculator.xlsx" download>Download the calculator (.xlsx)</a>
+            <a class="btn primary" href="Hildebrand_Engine_Calculator.xlsx" download>Download the calculator (.xlsx)</a>
           </div>
         </div>
       </article>
@@ -240,7 +246,7 @@
           <div class="meta">Mathematics paper and faculty presentation, 2026</div>
           <p>Proves the Tsiolkovsky rocket equation from conservation of momentum, extends it to flight under gravity, and proves when a multi-stage rocket uses the least launch mass. Worked examples show why a single stage can't reach orbit and why each added stage helps less than the last.</p>
           <div class="actions">
-            <a class="btn primary" href="papers/Hildebrand_Rocket_Equation_Paper.pdf" target="_blank" rel="noopener">Read the paper (PDF)</a>
+            <a class="btn primary" href="Hildebrand_Rocket_Equation_Paper.pdf" target="_blank" rel="noopener">Read the paper (PDF)</a>
           </div>
         </article>
         <article class="paper">
@@ -248,7 +254,7 @@
           <div class="meta">Christian Worldview II essay, December 2026</div>
           <p>How I see engineering as a calling: what is good, true and beautiful in the field, why engineers have to design around failure, and how my capstone's plastic recycling press is a small act of stewardship.</p>
           <div class="actions">
-            <a class="btn primary" href="papers/Hildebrand_Imperfectly_Designed.pdf" target="_blank" rel="noopener">Read the essay (PDF)</a>
+            <a class="btn primary" href="Hildebrand_Imperfectly_Designed.pdf" target="_blank" rel="noopener">Read the essay (PDF)</a>
           </div>
         </article>
       </div>
