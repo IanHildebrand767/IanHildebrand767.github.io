@@ -180,8 +180,8 @@
       <article class="project">
         <div>
           <h3>Pneumatic conveyor with an Allen-Bradley PLC</h3>
-          <p>With a lab partner, I built and wired a model conveyor with a pneumatic actuator, then programmed an Allen-Bradley Micro850 in Connected Components Workbench from the provided ladder logic.</p>
-          <p>Flipping the start switch runs the conveyor motor after a 5-second on-delay timer. While the belt runs, an induction sensor detects metal parts and fires the pneumatic solenoid valve after a 3-second timer, and a laser sensor triggers a servo motor.</p>
+          <p>I built and wired a model conveyor to simulate sorting ferrous material from non-ferrous. I programmed an Allen-Bradley Micro850 in Connected Components Workbench from the provided ladder logic.</p>
+          <p>Flipping the start switch runs the conveyor motor after a 5-second on-delay timer. While the belt runs, an induction sensor detects ferrous metal parts and fires the pneumatic solenoid valve after a 3-second timer, and a laser sensor (simulated by a photoresistor) triggers a servo motor (simulated by a led strip.</p>
           <ul class="facts">
             <li><b>Controller</b>Allen-Bradley Micro850</li>
             <li><b>Software</b>Connected Components Workbench, ladder logic</li>
@@ -196,7 +196,7 @@
           </figure>
           <figure class="media">
             <img src="conveyor-ladder.jpg" alt="Ladder logic in Connected Components Workbench: three rungs controlling the motor, solenoid valve and servo" loading="lazy" width="1800" height="834">
-            <figcaption>The three rungs: motor start delay, sensor-triggered valve and servo.</figcaption>
+            <figcaption>The three rungs: motor start delay, solenoid valve, and servo motor.</figcaption>
           </figure>
         </div>
       </article>
@@ -205,10 +205,10 @@
       <article class="project">
         <div>
           <h3>KUKA robot arm programming</h3>
-          <p>I programmed a KUKA six-axis industrial robot arm in a safety-enclosed training cell and ran my motion program on the real robot.</p>
+          <p>I programmed a KUKA ready2_educate six-axis industrial robot arm in a safety-enclosed training cell and ran my motion program on the real robot.</p>
           <p>Working with an industrial robot showed me how much of automation is about safe, predictable motion around everything else in the cell.</p>
           <ul class="facts">
-            <li><b>Robot</b>KUKA six-axis arm</li>
+            <li><b>Robot</b>KUKA ready2_educate six-axis arm</li>
             <li><b>Setting</b>Enclosed training cell</li>
           </ul>
         </div>
@@ -222,7 +222,7 @@
       <article class="project">
         <div>
           <h3>Engine simulator</h3>
-          <p>An interactive engine calculator that grew out of an Excel model I built. Enter an engine's bore, stroke, rod length, cylinder count, clearance volume and rated power and torque, and it works out displacement, compression ratio, mean and peak piston speed, power, torque and specific output in imperial and metric units.</p>
+          <p>An interactive engine calculator that grew out of an Excel model I built for my agricultural engineering class. Enter an engine's bore, stroke, rod length, cylinder count, clearance volume and rated power and torque, and it works out displacement, compression ratio, mean and peak piston speed, power, torque and specific output in imperial and metric units.</p>
           <p>An animated piston and crank shows one cylinder turning, with a live graph of piston speed through each revolution. It's preset to the Nissan GT-R R34's RB26DETT six-cylinder.</p>
           <ul class="facts">
             <li><b>Model</b>Slider-crank kinematics and engine performance equations</li>
@@ -248,7 +248,7 @@
       <div class="papers">
         <article class="paper">
           <h3>The Oppression of the Logarithm: Why Rockets Need Stages</h3>
-          <div class="meta">Mathematics paper and faculty presentation, 2026</div>
+          <div class="meta">Mathematics paper 2026</div>
           <p>Proves the Tsiolkovsky rocket equation from conservation of momentum, extends it to flight under gravity, and proves when a multi-stage rocket uses the least launch mass. Worked examples show why a single stage can't reach orbit and why each added stage helps less than the last.</p>
           <div class="actions">
             <a class="btn primary" href="Hildebrand_Rocket_Equation_Paper.pdf" target="_blank" rel="noopener">Read the paper (PDF)</a>
