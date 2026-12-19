@@ -131,7 +131,7 @@
         <p class="lede">Engineering and Mathematics student who likes making machines do what they're told.</p>
         <p class="sub">Dual degree at College of the Ozarks, graduating May 2027. I've wired and programmed PLCs, programmed a KUKA robot arm, and I'm leading my capstone team on a PLC/HMI-controlled hydraulic press that turns recycled plastic into art sheets. I'm looking for entry-level work in SCADA and industrial automation.</p>
         <div class="actions">
-          <a class="btn primary" href="#projects">See my projects from 2026</a>
+          <a class="btn primary" href="#projects">See my projects</a>
           <a class="btn ghost" href="Hildebrand_Resume_2027.pdf" target="_blank" rel="noopener">View resume (PDF)</a>
         </div>
       </div>
@@ -144,7 +144,7 @@
   <section id="projects">
     <div class="wrap">
       <h2>Projects</h2>
-      <p class="section-intro">Controls, automation and robotics work, plus a calculator I built along the way.</p>
+      <p class="section-intro">Controls, automation and robotics work, plus an engine simulator I built.</p>
 
       <!-- Capstone HMI -->
       <article class="project">
@@ -180,7 +180,7 @@
       <article class="project">
         <div>
           <h3>Pneumatic conveyor with an Allen-Bradley PLC</h3>
-          <p>I built and wired a model conveyor to simulate sorting based on material properties. I programmed an Allen-Bradley Micro850 in Connected Components Workbench from the provided ladder logic.</p>
+          <p>With a lab partner, I built and wired a model conveyor with a pneumatic actuator, then programmed an Allen-Bradley Micro850 in Connected Components Workbench from the provided ladder logic.</p>
           <p>Flipping the start switch runs the conveyor motor after a 5-second on-delay timer. While the belt runs, an induction sensor detects metal parts and fires the pneumatic solenoid valve after a 3-second timer, and a laser sensor triggers a servo motor.</p>
           <ul class="facts">
             <li><b>Controller</b>Allen-Bradley Micro850</li>
@@ -219,18 +219,23 @@
       </article>
 
       <!-- Engine calculator -->
-      <article class="project solo">
+      <article class="project">
         <div>
-          <h3>Engine performance calculator</h3>
-          <p>An Excel calculator that takes an engine's bore, stroke, cylinder count, clearance volume and rated power and torque, then works out displacement, mean piston speed, compression ratio, power, torque and specific output in both imperial and SI units. I set it up for the Nissan GT-R R34's six-cylinder engine.</p>
+          <h3>Engine simulator</h3>
+          <p>An interactive engine calculator that grew out of an Excel model I built. Enter an engine's bore, stroke, rod length, cylinder count, clearance volume and rated power and torque, and it works out displacement, compression ratio, mean and peak piston speed, power, torque and specific output in imperial and metric units.</p>
+          <p>An animated piston and crank shows one cylinder turning, with a live graph of piston speed through each revolution. It's preset to the Nissan GT-R R34's RB26DETT six-cylinder.</p>
           <ul class="facts">
-            <li><b>Tool</b>Microsoft Excel</li>
-            <li><b>Outputs</b>Displacement, piston speed, compression ratio, power, torque</li>
+            <li><b>Model</b>Slider-crank kinematics and engine performance equations</li>
+            <li><b>Started as</b>An Excel calculator</li>
           </ul>
           <div class="actions">
-            <a class="btn primary" href="Hildebrand_Engine_Calculator.xlsx" download>Download the calculator (.xlsx)</a>
+            <a class="btn primary" href="engine-calculator.html">Open the engine simulator</a>
           </div>
         </div>
+        <figure class="media">
+          <a href="engine-calculator.html"><img src="engine-simulator.jpg" alt="Engine simulator showing an animated piston and crank beside a graph of piston speed against crank angle" width="691" height="477" loading="lazy"></a>
+          <figcaption>Piston, crank and piston-speed graph at 6,800 rpm.</figcaption>
+        </figure>
       </article>
 
     </div>
@@ -289,7 +294,7 @@
 <script>
   // ---- Links you may need to edit ----
   const LINKS = {
-    hmi:  "https://ianhildebrand767.github.io/plastic-art-press-HMI-simulator-with-Pizza-Party/",   
+    hmi:  "https://ianhildebrand767.github.io/HMI-DEMO-REPO-NAME/",   // replace with your HMI demo's address
     calc: "https://ianhildebrand767.github.io/plastic-art-press-cost-calculator/"
   };
   document.querySelectorAll("[data-link]").forEach(a => { a.href = LINKS[a.dataset.link]; });
