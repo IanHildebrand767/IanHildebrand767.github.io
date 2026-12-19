@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Simulator | Ian Hildebrand</title>
+<meta name="description" content="Interactive engine performance simulator by Ian Hildebrand: displacement, compression ratio, piston speed, power, torque and specific output, with an animated piston and crank.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.0.20/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.0.20/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.0.20/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.0.20/500.css">
+<style>
+  :root{
+    --panel:#D6D9DC; --surface:#EDEFF0; --line:#AEB4BA; --ink:#1B2026; --muted:#4F5861;
+    --navy:#0C3760; --ok:#2D7A4B; --warn:#A4500A; --steel:#7D8893;
+    --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--panel);color:var(--ink);font:400 16px/1.55 var(--sans)}
+  a{color:var(--navy)}
+  :focus-visible{outline:3px solid var(--navy);outline-offset:2px;border-radius:2px}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  header{background:var(--navy);color:#fff}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:16px;flex-wrap:wrap}
+  header a{color:#fff;text-decoration:none}
+  .brand{font-weight:600;font-size:18px}
+  .back{font-size:15px;border-bottom:1px solid transparent}
+  .back:hover{border-bottom-color:#fff}
+  header a:focus-visible{outline-color:#fff}
+
+  .intro{padding:40px 0 24px}
+  h1{font-size:clamp(32px,4.6vw,46px);line-height:1.08;margin:0 0 12px;font-weight:600;color:var(--navy);letter-spacing:-.01em}
+  .intro p{max-width:66ch;margin:0;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px;align-items:start;padding-bottom:28px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px}
+  h2{font-size:19px;margin:0 0 14px;font-weight:600}
+
+  .controls-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:3px;overflow:hidden}
+  .seg button{font:500 14px var(--sans);padding:8px 14px;border:0;background:transparent;color:var(--navy);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  select{font:400 14px var(--sans);padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink)}
+  fieldset{border:0;margin:0 0 14px;padding:0}
+  legend{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:8px;padding:0}
+  .field{display:grid;grid-template-columns:1fr 112px 48px;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #DDE1E4}
+  .field:first-of-type{border-top:0}
+  .field label{font-size:15px}
+  .field input{font:500 15px var(--mono);width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);text-align:right}
+  .field input[aria-invalid="true"]{border-color:var(--warn);background:#FFF4EA}
+  .unit{font-size:13px;color:var(--muted)}
+  .error{color:var(--warn);font-size:14px;min-height:1.4em;margin:6px 0 0}
+
+  .sim-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .sim-head h2{margin:0}
+  .sim-note{font-size:13px;color:var(--muted)}
+  .sim{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:center}
+  canvas{width:100%;height:auto;display:block;background:#E3E6E8;border:1px solid var(--line);border-radius:3px}
+  .live{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+  .live div{border-top:1px solid var(--line);padding-top:6px}
+  .live dt{font-size:13px;color:var(--muted)}
+  .live dd{margin:0;font:500 18px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+  .chart-title{font-size:14px;color:var(--muted);margin:0 0 4px}
+  svg.chart{width:100%;height:auto;display:block}
+  .sim-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .btn{font:500 14px/1 var(--sans);padding:10px 14px;border-radius:3px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--navy)}
+  .sim-controls label{font-size:14px;color:var(--muted)}
+  input[type=range]{accent-color:var(--navy);width:180px}
+
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  caption{text-align:left;font-weight:600;font-size:19px;padding-bottom:10px}
+  th,td{padding:9px 8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+  th[scope=row]{text-align:left;font-weight:400}
+  thead th{border-top:0;font-size:13px;color:var(--muted);font-weight:500}
+  thead th:first-child{text-align:left}
+  td{font-family:var(--mono);font-weight:500}
+  .verdict{margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--ok);background:#E4EEE7}
+  .verdict.no{border-left-color:var(--warn);background:#F6EADF}
+  .how{font-size:14px;color:var(--muted);margin-top:18px}
+  .how summary{cursor:pointer;color:var(--navy);font-weight:500}
+  .how ul{padding-left:18px}
+  .how code{font-family:var(--mono);font-size:13px;color:var(--ink)}
+  footer{background:var(--navy);color:#C9D4E0;font-size:14px;padding:20px 0;margin-top:28px}
+
+  @media (max-width:940px){ .grid{grid-template-columns:1fr} }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    .sim{grid-template-columns:1fr}
+    canvas{max-width:240px;margin:0 auto}
+    .field{grid-template-columns:1fr 100px 44px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">Ian Hildebrand</a>
+    <a class="back" href="index.html#projects">Back to portfolio</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Engine simulator</h1>
+    <p>Enter an engine's geometry and ratings to see its displacement, compression ratio, piston speed, power, torque and specific output. The animation shows one cylinder's piston and crank at the speed you choose. It's preset to the Nissan GT-R R34's RB26DETT six-cylinder.</p>
+  </div>
+
+  <div class="grid">
+    <form class="card" id="form" novalidate aria-labelledby="in-title" onsubmit="return false">
+      <h2 id="in-title">Engine inputs</h2>
+      <div class="controls-top">
+        <div class="seg" role="group" aria-label="Input units">
+          <button type="button" data-units="imp" aria-pressed="false">Imperial</button>
+          <button type="button" data-units="si" aria-pressed="true">Metric</button>
+        </div>
+        <label class="sr" for="preset" style="position:absolute;left:-9999px">Preset</label>
+        <select id="preset" aria-label="Preset engine">
+          <option value="rb26">Nissan GT-R R34 (RB26DETT)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>Geometry</legend>
+        <div class="field"><label for="bore">Bore</label><input id="bore" inputmode="decimal"><span class="unit" data-u="len"></span></div>
+        <div class="field"><label for="stroke">Stroke</label><input id="stroke" inputmode="decimal"><span class="unit" data-u="len"></span></div>
+        <div class="field"><label for="rod">Connecting rod length</label><input id="rod" inputmode="decimal"><span class="unit" data-u="len"></span></div>
+        <div class="field"><label for="cyl">Cylinders</label><input id="cyl" inputmode="numeric"><span class="unit"></span></div>
+        <div class="field"><label for="clear">Clearance volume (per cylinder)</label><input id="clear" inputmode="decimal"><span class="unit" data-u="vol"></span></div>
+      </fieldset>
+      <fieldset>
+        <legend>Ratings</legend>
+        <div class="field"><label for="pow">Maximum power</label><input id="pow" inputmode="decimal"><span class="unit" data-u="pow"></span></div>
+        <div class="field"><label for="rpmP">RPM at max power</label><input id="rpmP" inputmode="numeric"><span class="unit">rpm</span></div>
+        <div class="field"><label for="tq">Maximum torque</label><input id="tq" inputmode="decimal"><span class="unit" data-u="tq"></span></div>
+        <div class="field"><label for="rpmT">RPM at max torque</label><input id="rpmT" inputmode="numeric"><span class="unit">rpm</span></div>
+        <div class="field"><label for="rpm">Engine speed (redline)</label><input id="rpm" inputmode="numeric"><span class="unit">rpm</span></div>
+      </fieldset>
+      <p class="error" id="err" role="alert"></p>
+    </form>
+
+    <div style="display:grid;gap:24px">
+      <section class="card" aria-labelledby="sim-title">
+        <div class="sim-head">
+          <h2 id="sim-title">One cylinder at <span id="simRpmLabel">6,800</span> rpm</h2>
+          <span class="sim-note" id="slowNote">Shown slowed down</span>
+        </div>
+        <div class="sim">
+          <canvas id="cv" width="320" height="440" role="img" aria-label="Animated slider-crank: piston, connecting rod and crankshaft"></canvas>
+          <div>
+            <dl class="live">
+              <div><dt>Crank angle</dt><dd id="lvAng">0°</dd></div>
+              <div><dt>Piston speed now</dt><dd id="lvSpd">0</dd></div>
+              <div><dt>Mean piston speed</dt><dd id="lvMean">0</dd></div>
+              <div><dt>Peak piston speed</dt><dd id="lvPeak">0</dd></div>
+            </dl>
+            <p class="chart-title">Piston speed through one revolution</p>
+            <svg class="chart" id="chart" viewBox="0 0 420 200" role="img" aria-label="Graph of piston speed against crank angle, with the mean piston speed as a dashed line"></svg>
+          </div>
+        </div>
+        <div class="sim-controls">
+          <button type="button" class="btn" id="play" aria-pressed="true">Pause</button>
+          <label for="simRpm">Speed</label>
+          <input type="range" id="simRpm" min="800" max="9000" step="100" value="6800" aria-describedby="simRpmLabel">
+        </div>
+      </section>
+
+      <section class="card">
+        <table>
+          <caption>Results</caption>
+          <thead><tr><th scope="col">Quantity</th><th scope="col">Imperial</th><th scope="col">Metric</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+        <p class="verdict" id="verdict"></p>
+        <details class="how">
+          <summary>How it's calculated</summary>
+          <ul>
+            <li>Displacement per cylinder: <code>π/4 · bore² · stroke</code>, times the number of cylinders for the engine.</li>
+            <li>Compression ratio: <code>(V<sub>d</sub> + V<sub>c</sub>) / V<sub>c</sub></code> using one cylinder's swept and clearance volumes.</li>
+            <li>Mean piston speed: <code>2 · stroke · rpm</code>.</li>
+            <li>Torque at max-power rpm: <code>hp · 5252 / rpm</code> (or <code>kW · 9549 / rpm</code>). Power at max-torque rpm is the reverse.</li>
+            <li>Piston position: <code>x = r cos θ + √(l² − r² sin² θ)</code>, where r is half the stroke and l is the rod length. Its rate of change gives the instantaneous piston speed.</li>
+            <li>Benchmark: 1 hp per cubic inch of displacement (about 45.5 kW/L).</li>
+          </ul>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">Ian Hildebrand, College of the Ozarks, Class of 2027</div></footer>
+
+<script>
+(() => {
+  const IN = 25.4, IN3 = 16.387064, HP = 0.745699872, LBFT = 1.3558179483;
+  // Preset stored in metric. RB26DETT: 86 × 73.7 mm, 121.5 mm rods, 8.5:1 → 57.1 cc clearance.
+  const PRESETS = { rb26: { bore:86, stroke:73.7, rod:121.5, cyl:6, clear:57.1, pow:261, rpmP:5600, tq:444.7, rpmT:4400, rpm:6800 } };
+  const UNITS = {
+    si:  { len:"mm", vol:"cc",  pow:"kW", tq:"N·m" },
+    imp: { len:"in", vol:"in³", pow:"hp", tq:"lb·ft" }
+  };
+  const conv = { len:IN, vol:IN3, pow:HP, tq:LBFT };          // imperial → metric factors
+  const kind = { bore:"len", stroke:"len", rod:"len", clear:"vol", pow:"pow", tq:"tq" };
+  const ids = ["bore","stroke","rod","cyl","clear","pow","rpmP","tq","rpmT","rpm"];
+  const $ = id => document.getElementById(id);
+  let units = "si";
+  let M = {...PRESETS.rb26};                                    // current values, metric
+
+  const round = (v, d) => { const p = 10 ** d; return Math.round(v * p) / p; };
+  const fmt = (v, d=1) => Number.isFinite(v) ? v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}) : "—";
+
+  function writeInputs(){
+    ids.forEach(id => {
+      const k = kind[id]; let v = M[id];
+      if (k && units === "imp") v = v / conv[k];
+      const d = k ? (units === "imp" ? (k==="len"?3:k==="vol"?2:1) : 1) : 0;
+      $(id).value = round(v, d);
+      $(id).removeAttribute("aria-invalid");
+    });
+    document.querySelectorAll("[data-u]").forEach(s => s.textContent = UNITS[units][s.dataset.u]);
+    document.querySelectorAll("[data-units]").forEach(b => b.setAttribute("aria-pressed", b.dataset.units === units));
+  }
+
+  function readInputs(){
+    const next = {}; const bad = [];
+    ids.forEach(id => {
+      const raw = parseFloat($(id).value.replace(/,/g,""));
+      const ok = Number.isFinite(raw) && raw > 0 && (id !== "cyl" || Number.isInteger(raw));
+      $(id).setAttribute("aria-invalid", ok ? "false" : "true");
+      if (!ok) { bad.push(id); return; }
+      const k = kind[id];
+      next[id] = (k && units === "imp") ? raw * conv[k] : raw;
+    });
+    if (bad.length) return { error: "Enter a positive number in each highlighted box (whole number for cylinders)." };
+    if (next.rod <= next.stroke / 2) { $("rod").setAttribute("aria-invalid","true"); return { error: "The connecting rod must be longer than half the stroke, or the crank can't turn." }; }
+    return { values: next };
+  }
+
+  function compute(m){
+    const r = m.stroke / 2, l = m.rod;
+    const vdCyl = Math.PI / 4 * m.bore ** 2 * m.stroke / 1000;          // cc
+    const vd = vdCyl * m.cyl;                                           // cc
+    const cr = (vdCyl + m.clear) / m.clear;
+    const meanMS = 2 * (m.stroke / 1000) * m.rpm / 60;                  // m/s
+    const tqAtP = m.pow * 9549.2966 / m.rpmP;                           // N·m
+    const pAtT = m.tq * m.rpmT / 9549.2966;                             // kW
+    const specKWL = m.pow / (vd / 1000);
+    const specHPin3 = (m.pow / HP) / (vd / IN3);
+    // instantaneous piston speed over a revolution (m/s), at engine speed
+    const w = m.rpm * 2 * Math.PI / 60, samples = [];
+    let peak = 0;
+    for (let i = 0; i <= 360; i++){
+      const th = i * Math.PI / 180, s = Math.sin(th), c = Math.cos(th);
+      const dx = -r * s - (r * r * s * c) / Math.sqrt(l * l - r * r * s * s);   // mm per rad
+      const v = Math.abs(dx) * w / 1000;
+      samples.push(v); if (v > peak) peak = v;
+    }
+    return { vdCyl, vd, cr, meanMS, tqAtP, pAtT, specKWL, specHPin3, samples, peak, r, l };
+  }
+
+  let R = null;
+  let angle = 0, playing = true, last = null, simRpm = 6800;
+  function render(){
+    const res = readInputs();
+    $("err").textContent = res.error || "";
+    if (res.error) return;
+    M = res.values; R = compute(M);
+    const rows = [
+      ["Displacement per cylinder", fmt(R.vdCyl/IN3,2)+" in³", fmt(R.vdCyl,1)+" cc"],
+      ["Engine displacement", fmt(R.vd/IN3,1)+" in³", fmt(R.vd,0)+" cc ("+fmt(R.vd/1000,2)+" L)"],
+      ["Bore ÷ stroke", fmt(M.bore/M.stroke,3), M.bore > M.stroke ? "Oversquare" : M.bore < M.stroke ? "Undersquare" : "Square"],
+      ["Compression ratio", fmt(R.cr,2)+" : 1", fmt(R.cr,2)+" : 1"],
+      ["Mean piston speed at "+fmt(M.rpm,0)+" rpm", fmt(R.meanMS*196.850394,0)+" ft/min", fmt(R.meanMS,1)+" m/s"],
+      ["Torque at max-power rpm", fmt(R.tqAtP/LBFT,1)+" lb·ft", fmt(R.tqAtP,1)+" N·m"],
+      ["Power at max-torque rpm", fmt(R.pAtT/HP,1)+" hp", fmt(R.pAtT,1)+" kW"],
+      ["Specific power output", fmt(R.specHPin3,2)+" hp/in³", fmt(R.specKWL,1)+" kW/L"]
+    ];
+    $("results").innerHTML = rows.map(([a,b,c]) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join("");
+    const yes = R.specHPin3 > 1;
+    const v = $("verdict");
+    v.className = "verdict" + (yes ? "" : " no");
+    v.textContent = yes
+      ? `Exceeds 1 hp per cubic inch: ${fmt(R.specHPin3,2)} hp/in³ (${fmt(R.specKWL,1)} kW/L).`
+      : `Below 1 hp per cubic inch: ${fmt(R.specHPin3,2)} hp/in³ (${fmt(R.specKWL,1)} kW/L).`;
+    drawChart();
+  }
+
+  // ---------- Chart ----------
+  const svgNS = "http://www.w3.org/2000/svg";
+  function drawChart(){
+    const svg = $("chart"), W = 420, H = 200, L = 44, B = 26, T = 8, Rr = 8;
+    const scale = simRpm / M.rpm;  // chart follows the speed slider
+    const data = R.samples.map(v => v * scale);
+    const unitImp = units === "imp", k = unitImp ? 196.850394 : 1, ul = unitImp ? "ft/min" : "m/s";
+    const rawMax = Math.max(...data) * k * 1.08 || 1;
+    const mag = 10 ** Math.floor(Math.log10(rawMax / 4)), step = [1,2,2.5,5,10].map(f => f * mag).find(st => rawMax / st <= 5);
+    const ticks = Math.ceil(rawMax / step), max = ticks * step / k;
+    const x = a => L + (W - L - Rr) * a / 360, y = v => T + (H - T - B) * (1 - v / max);
+    let html = "";
+    for (let i = 0; i <= ticks; i++){
+      const val = step * i, yy = y(val / k);
+      html += `<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" stroke="#C5CBD0" stroke-width="1"/>`;
+      html += `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#4F5861" font-family="IBM Plex Mono, monospace">${val.toLocaleString("en-US")}</text>`;
+    }
+    [0,90,180,270,360].forEach(a => html += `<text x="${x(a)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#4F5861" font-family="IBM Plex Sans, sans-serif">${a}°</text>`);
+    html += `<text x="4" y="${T+2}" font-size="11" fill="#4F5861" font-family="IBM Plex Sans, sans-serif" transform="rotate(-90 10 ${H/2}) translate(${-H/2+30} 0)">${ul}</text>`;
+    const pts = data.map((v,i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    html += `<polyline points="${pts}" fill="none" stroke="#0C3760" stroke-width="2"/>`;
+    const mean = R.meanMS * scale;
+    html += `<line x1="${L}" x2="${W-Rr}" y1="${y(mean)}" y2="${y(mean)}" stroke="#2D7A4B" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    html += `<text x="${W-Rr-4}" y="${y(mean)-5}" text-anchor="end" font-size="11" fill="#2D7A4B" font-family="IBM Plex Sans, sans-serif">mean</text>`;
+    html += `<circle id="dot" r="4.5" fill="#0C3760" stroke="#fff" stroke-width="1.5" cx="${x(0)}" cy="${y(data[0])}"/>`;
+    svg.innerHTML = html;
+    chartMap = { x, y, data };
+    $("lvMean").textContent = fmt(mean*k, unitImp?0:1) + " " + ul;
+    $("lvPeak").textContent = fmt(R.peak*scale*k, unitImp?0:1) + " " + ul;
+  }
+  let chartMap = null;
+
+  // ---------- Animation ----------
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = 320 * dpr; cv.height = 440 * dpr; ctx.scale(dpr, dpr);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SLOW = 120;                     // 6800 rpm shown as ~57 rpm, about one turn per second
+
+  function drawEngine(th){
+    if (!R) return;
+    const W = 320, H = 440, cx = W / 2, cy = 330;
+    const ph = M.bore * 0.6;                                        // piston height, mm
+    const totalMM = 2 * R.r + R.l + ph + 30;                        // TDC chamber to crank bottom
+    const s = Math.min(380 / totalMM, 170 / M.bore);
+    const r = R.r * s, l = R.l * s, bore = M.bore * s, h = ph * s;
+    const sn = Math.sin(th), cs = Math.cos(th);
+    const crankX = cx + r * sn, crankY = cy - r * cs;
+    const pinY = cy - (r * cs + Math.sqrt(l * l - r * r * sn * sn));   // wrist pin
+    const tdcPin = cy - (l + r), bdcPin = cy - (l - r);
+    const cylTop = tdcPin - 0.55 * h - 14, cylBot = bdcPin + 0.45 * h;
+    ctx.clearRect(0, 0, W, H);
+    // cylinder and head
+    ctx.fillStyle = "#C9CED3";
+    ctx.fillRect(cx - bore/2 - 12, cylTop - 12, bore + 24, 12);
+    ctx.fillRect(cx - bore/2 - 12, cylTop, 12, cylBot - cylTop);
+    ctx.fillRect(cx + bore/2, cylTop, 12, cylBot - cylTop);
+    // crank path
+    ctx.strokeStyle = "#AEB4BA"; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    // counterweight opposite the crank pin
+    ctx.fillStyle = "#5F6B76";
+    const a0 = Math.atan2(-(crankY - cy), -(crankX - cx));
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r * 0.9 + 8, -a0 - 0.75, -a0 + 0.75); ctx.closePath(); ctx.fill();
+    // crank throw
+    ctx.strokeStyle = "#5F6B76"; ctx.lineWidth = 14; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(crankX, crankY); ctx.stroke();
+    // connecting rod
+    ctx.strokeStyle = "#7D8893"; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(crankX, crankY); ctx.lineTo(cx, pinY); ctx.stroke();
+    // piston with ring grooves
+    ctx.fillStyle = "#0C3760";
+    ctx.fillRect(cx - bore/2 + 1, pinY - 0.55 * h, bore - 2, h);
+    ctx.fillStyle = "#3C5D80";
+    for (let i = 0; i < 2; i++) ctx.fillRect(cx - bore/2 + 1, pinY - 0.55 * h + 4 + i * 5, bore - 2, 2);
+    // pins and main journal
+    ctx.fillStyle = "#EDEFF0";
+    ctx.beginPath(); ctx.arc(cx, pinY, 4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(crankX, crankY, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#1B2026";
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI*2); ctx.fill();
+    // labels
+    ctx.fillStyle = "#4F5861"; ctx.font = "12px IBM Plex Sans, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Stroke " + fmt(units==="imp" ? M.stroke/IN : M.stroke, units==="imp"?2:1) + " " + UNITS[units].len, 12, H - 12);
+    ctx.textAlign = "right";
+    ctx.fillText("Bore " + fmt(units==="imp" ? M.bore/IN : M.bore, units==="imp"?2:1) + " " + UNITS[units].len, W - 12, H - 12);
+  }
+
+  function updateLive(th){
+    if (!R || !chartMap) return;
+    const deg = ((th * 180 / Math.PI) % 360 + 360) % 360, i = Math.round(deg) % 361;
+    const unitImp = units === "imp", k = unitImp ? 196.850394 : 1, ul = unitImp ? "ft/min" : "m/s";
+    const v = chartMap.data[i];
+    $("lvAng").textContent = Math.round(deg) + "°";
+    $("lvSpd").textContent = fmt(v * k, unitImp ? 0 : 1) + " " + ul;
+    const dot = document.getElementById("dot");
+    if (dot) { dot.setAttribute("cx", chartMap.x(i)); dot.setAttribute("cy", chartMap.y(v)); }
+  }
+
+  function frame(t){
+    if (last === null) last = t;
+    const dt = Math.min((t - last) / 1000, 0.1); last = t;
+    if (playing) angle += (simRpm / SLOW / 60) * 2 * Math.PI * dt;   // revolutions per second, slowed
+    drawEngine(angle); updateLive(angle);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Wiring ----------
+  ids.forEach(id => $(id).addEventListener("input", () => { $("preset").value = "custom"; render(); }));
+  document.querySelectorAll("[data-units]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.units === units) return;
+    const res = readInputs(); if (!res.error) M = res.values;
+    units = b.dataset.units; writeInputs(); render();
+  }));
+  $("preset").addEventListener("change", e => { if (PRESETS[e.target.value]) { M = {...PRESETS[e.target.value]}; writeInputs(); render(); } });
+  $("simRpm").addEventListener("input", e => { simRpm = +e.target.value; $("simRpmLabel").textContent = simRpm.toLocaleString("en-US"); drawChart(); });
+  $("play").addEventListener("click", () => {
+    playing = !playing;
+    $("play").textContent = playing ? "Pause" : "Play";
+    $("play").setAttribute("aria-pressed", playing);
+  });
+
+  writeInputs(); render();
+  if (reduce) { playing = false; $("play").textContent = "Play"; $("play").setAttribute("aria-pressed","false"); angle = Math.PI / 3; }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
