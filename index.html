@@ -181,7 +181,7 @@
         <div>
           <h3>Pneumatic conveyor with an Allen-Bradley PLC</h3>
           <p>I built and wired a model conveyor to simulate sorting ferrous material from non-ferrous. I programmed an Allen-Bradley Micro850 in Connected Components Workbench from the provided ladder logic.</p>
-          <p>Flipping the start switch runs the conveyor motor after a 5-second on-delay timer. While the belt runs, an induction sensor detects ferrous metal parts and fires the pneumatic solenoid valve after a 3-second timer, and a laser sensor (simulated by a photoresistor) triggers a servo motor (simulated by a led strip.</p>
+          <p>To keep the belt from slipping, I reduced the conveyor motor's speed with a PWM speed controller I built. Switching the supply on and off at high frequency lowers the average voltage, and the motor's windings act as an inductor that smooths the pulses into a steadier current. While the belt runs, an inductive sensor detects ferrous metal parts and fires the pneumatic solenoid valve after a 3-second timer. A laser sensor (simulated with a photoresistor) triggers a servo motor (simulated with an LED strip).</p>
           <ul class="facts">
             <li><b>Controller</b>Allen-Bradley Micro850</li>
             <li><b>Software</b>Connected Components Workbench, ladder logic</li>
